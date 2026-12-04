@@ -1,13 +1,13 @@
 # Go Tavily Client
 
-[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go)](https://golang.org/dl/)
+[![Go Version](https://img.shields.io/badge/Go-1.27+-00ADD8?style=for-the-badge&logo=go)](https://golang.org/dl/)
 [![Go Report Card](https://goreportcard.com/badge/github.com/solarhell/go-tavily?style=for-the-badge)](https://goreportcard.com/report/github.com/solarhell/go-tavily)
 [![GoDoc](https://img.shields.io/badge/pkg.go.dev-reference-007d9c?style=for-the-badge&logo=go)](https://pkg.go.dev/github.com/solarhell/go-tavily)
 [![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/solarhell/go-tavily?utm_source=oss&utm_medium=github&utm_campaign=solarhell%2Fgo-tavily&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)](https://coderabbit.ai)
 
 [English](README.md) | 中文
 
-轻量、类型安全的 [Tavily API](https://docs.tavily.com) Go 客户端，基于 Go 1.26+。
+轻量、类型安全的 [Tavily API](https://docs.tavily.com) Go 客户端，基于 Go 1.27+。
 
 ## 安装
 
