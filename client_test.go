@@ -1,7 +1,6 @@
 package tavily
 
 import (
-	"context"
 	json "encoding/json/v2"
 	"errors"
 	"net/http"
@@ -100,7 +99,7 @@ func TestSearch(t *testing.T) {
 	defer server.Close()
 
 	client := New("tvly-test-key", WithBaseURL(server.URL))
-	ctx := context.Background()
+	ctx := t.Context()
 
 	result, err := client.Search(ctx, &SearchParams{Query: "test query"})
 	if err != nil {
@@ -131,7 +130,7 @@ func TestSearchWithOptions(t *testing.T) {
 	defer server.Close()
 
 	client := New("tvly-test-key", WithBaseURL(server.URL))
-	result, err := client.Search(context.Background(), &SearchParams{
+	result, err := client.Search(t.Context(), &SearchParams{
 		Query:         "test query",
 		SearchDepth:   SearchDepthAdvanced,
 		Topic:         TopicNews,
@@ -172,14 +171,14 @@ func TestSearchCountryCodeMappedToCountryName(t *testing.T) {
 		Topic:   TopicGeneral,
 		Country: "US",
 	}
-	_, err := client.Search(context.Background(), params)
+	_, err := client.Search(t.Context(), params)
 	if err != nil {
 		t.Fatalf("Search() error = %v", err)
 	}
 	if params.Country != "US" {
 		t.Fatalf("params.Country mutated = %q, want %q", params.Country, "US")
 	}
-	_, err = client.Search(context.Background(), params)
+	_, err = client.Search(t.Context(), params)
 	if err != nil {
 		t.Fatalf("second Search() error = %v", err)
 	}
@@ -204,7 +203,7 @@ func TestExtract(t *testing.T) {
 
 	client := New("tvly-test-key", WithBaseURL(server.URL))
 
-	result, err := client.Extract(context.Background(), &ExtractParams{
+	result, err := client.Extract(t.Context(), &ExtractParams{
 		URLs: []string{"https://example.com"},
 	})
 	if err != nil {
@@ -228,7 +227,7 @@ func TestErrorHandling(t *testing.T) {
 	defer server.Close()
 
 	client := New("invalid-key", WithBaseURL(server.URL))
-	_, err := client.Search(context.Background(), &SearchParams{Query: "test"})
+	_, err := client.Search(t.Context(), &SearchParams{Query: "test"})
 
 	if err == nil {
 		t.Fatal("Expected error, got nil")
@@ -248,7 +247,7 @@ func TestErrorHandling(t *testing.T) {
 
 func TestMissingAPIKey(t *testing.T) {
 	client := New("")
-	_, err := client.Search(context.Background(), &SearchParams{Query: "test"})
+	_, err := client.Search(t.Context(), &SearchParams{Query: "test"})
 
 	if err == nil {
 		t.Fatal("Expected error, got nil")
@@ -338,7 +337,7 @@ func TestSearchValidation(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := client.Search(context.Background(), tt.params)
+			_, err := client.Search(t.Context(), tt.params)
 			if tt.wantErr == "" {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
@@ -378,7 +377,7 @@ func BenchmarkSearch(b *testing.B) {
 	defer server.Close()
 
 	client := New("tvly-test-key", WithBaseURL(server.URL))
-	ctx := context.Background()
+	ctx := b.Context()
 
 	for b.Loop() {
 		_, err := client.Search(ctx, &SearchParams{Query: "benchmark test"})
