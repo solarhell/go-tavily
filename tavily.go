@@ -11,13 +11,12 @@ package tavily
 import (
 	"bytes"
 	"context"
+	json "encoding/json/v2"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"strings"
-
-	json "github.com/go-json-experiment/json"
 )
 
 const DefaultBaseURL = "https://api.tavily.com"
@@ -75,7 +74,7 @@ func (c *Client) do(ctx context.Context, endpoint string, reqBody any, respBody 
 
 	var body io.Reader
 	if reqBody != nil {
-		data, err := json.Marshal(reqBody, json.DefaultOptionsV2())
+		data, err := json.Marshal(reqBody)
 		if err != nil {
 			return fmt.Errorf("failed to marshal request: %w", err)
 		}
@@ -106,7 +105,7 @@ func (c *Client) do(ctx context.Context, endpoint string, reqBody any, respBody 
 	}
 
 	if respBody != nil {
-		if err := json.Unmarshal(respData, respBody, json.DefaultOptionsV2()); err != nil {
+		if err := json.Unmarshal(respData, respBody); err != nil {
 			return fmt.Errorf("failed to unmarshal response: %w", err)
 		}
 	}
@@ -122,7 +121,7 @@ func parseAPIError(statusCode int, respData []byte) error {
 	}
 
 	message := "unknown error"
-	if json.Unmarshal(respData, &errorResp, json.DefaultOptionsV2()) == nil && errorResp.Detail.Error != "" {
+	if json.Unmarshal(respData, &errorResp) == nil && errorResp.Detail.Error != "" {
 		message = errorResp.Detail.Error
 	}
 

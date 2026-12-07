@@ -2,7 +2,7 @@ package tavily
 
 import (
 	"context"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -150,7 +150,7 @@ func TestSearchWithOptions(t *testing.T) {
 func TestSearchCountryCodeMappedToCountryName(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req SearchParams
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			t.Fatalf("decode request body failed: %v", err)
 		}
 		if req.Country != "united states" {
@@ -385,5 +385,53 @@ func BenchmarkSearch(b *testing.B) {
 		if err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestJSONV2MarshalOmitZero(t *testing.T) {
+	cases := []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{
+			name:  "search_minimal",
+			value: &SearchParams{Query: "go"},
+			want:  `{"query":"go"}`,
+		},
+		{
+			name: "search_explicit_bool_ptr_preserved",
+			value: &SearchParams{
+				Query:          "go",
+				IncludeAnswer:  new(IncludeAnswerBasic),
+				IncludeFavicon: new(false),
+			},
+			want: `{"query":"go","include_answer":"basic","include_favicon":false}`,
+		},
+		{
+			name:  "extract_minimal",
+			value: &ExtractParams{URLs: []string{"https://example.com"}},
+			want:  `{"urls":["https://example.com"]}`,
+		},
+		{
+			name: "extract_explicit_bool_ptr_preserved",
+			value: &ExtractParams{
+				URLs:          []string{"https://example.com"},
+				IncludeImages: new(false),
+			},
+			want: `{"urls":["https://example.com"],"include_images":false}`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := json.Marshal(tc.value)
+			if err != nil {
+				t.Fatalf("json.Marshal(%s): %v", tc.name, err)
+			}
+			if string(got) != tc.want {
+				t.Fatalf("got %s, want %s", got, tc.want)
+			}
+		})
 	}
 }
