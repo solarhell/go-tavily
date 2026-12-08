@@ -1,15 +1,9 @@
 package tavily
 
-import "strings"
-
-// isValidCountry reports whether s is a supported country code (case-insensitive).
-func isValidCountry(s string) bool {
-	_, ok := supportedCountries[strings.ToLower(strings.TrimSpace(s))]
-	return ok
-}
-
 // supportedCountries maps lowercase ISO 3166-1 alpha-2 country code
 // accepted by the Tavily API to its display name.
+//
+//nolint:gochecknoglobals // 只读查找表，包外不可见
 var supportedCountries = map[string]string{
 	"af": "afghanistan",
 	"al": "albania",

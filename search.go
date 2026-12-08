@@ -91,7 +91,7 @@ type SearchResult struct {
 	Score   float64 `json:"score"`
 
 	RawContent string `json:"raw_content,omitzero"` // Only present when IncludeRawContent is set. May be empty if the page content cannot be fetched.
-	Favicon    string `json:"favicon,omitzero"`      // Only present when IncludeFavicon is true.
+	Favicon    string `json:"favicon,omitzero"`     // Only present when IncludeFavicon is true.
 
 	// PublishedDate is the publication date of the source.
 	// Only available when Topic is TopicNews.

@@ -1,5 +1,7 @@
 package tavily
 
+import "net/http"
+
 // APIError represents an error response from the Tavily API.
 type APIError struct {
 	StatusCode int
@@ -12,17 +14,17 @@ func (e *APIError) Error() string {
 
 // IsBadRequest returns true if the error is due to invalid parameters (400).
 func (e *APIError) IsBadRequest() bool {
-	return e.StatusCode == 400
+	return e.StatusCode == http.StatusBadRequest
 }
 
 // IsUnauthorized returns true if the error is due to an invalid API key (401).
 func (e *APIError) IsUnauthorized() bool {
-	return e.StatusCode == 401
+	return e.StatusCode == http.StatusUnauthorized
 }
 
 // IsRateLimit returns true if the error is due to rate limiting (429).
 func (e *APIError) IsRateLimit() bool {
-	return e.StatusCode == 429
+	return e.StatusCode == http.StatusTooManyRequests
 }
 
 // IsPlanLimitExceeded returns true if the plan usage limit is exceeded (432).
