@@ -67,7 +67,7 @@ func New(apiKey string, opts ...Option) *Client {
 func (c *Client) do(ctx context.Context, endpoint string, reqBody any, respBody any) error {
 	if c.apiKey == "" {
 		return &APIError{
-			StatusCode: 401,
+			StatusCode: http.StatusUnauthorized,
 			Message:    "missing API key - provide via parameter or TAVILY_API_KEY environment variable",
 		}
 	}
@@ -105,8 +105,8 @@ func (c *Client) do(ctx context.Context, endpoint string, reqBody any, respBody 
 	}
 
 	if respBody != nil {
-		if err := json.Unmarshal(respData, respBody); err != nil {
-			return fmt.Errorf("failed to unmarshal response: %w", err)
+		if decodeErr := json.Unmarshal(respData, respBody); decodeErr != nil {
+			return fmt.Errorf("failed to unmarshal response: %w", decodeErr)
 		}
 	}
 
